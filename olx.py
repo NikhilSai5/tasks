@@ -18,7 +18,7 @@ def scrape_olx_with_selenium(output_filename):
 
     print("Setting up the browser...")
     
-    # Initialize the Chrome driver automatically
+
     driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()))
 
     try:
@@ -26,18 +26,14 @@ def scrape_olx_with_selenium(output_filename):
         driver.get(search_url)
 
         print("Waiting for page content to load...")
-        # Give the page 5-7 seconds to load all the dynamic content
+       
         time.sleep(7)
 
-        # Get the page source after JavaScript has loaded everything
         page_source = driver.page_source
 
-        # Now parse the fully-loaded page with BeautifulSoup
         soup = BeautifulSoup(page_source, 'html.parser')
         
-        # --- THIS IS THE UPDATED LINE ---
-        # Instead of 'itemBox', we now find the consistent class name '_1DNjI'
-        # which is present on all ad list items in the HTML you provided.
+        
         ads = soup.find_all('li', class_='_1DNjI')
 
         if not ads:
@@ -48,7 +44,7 @@ def scrape_olx_with_selenium(output_filename):
         
         results = []
         for ad in ads:
-            # The rest of the logic remains the same as these selectors are still correct
+           
             title_element = ad.find('span', {'data-aut-id': 'itemTitle'})
             title = title_element.text.strip() if title_element else 'N/A'
 
@@ -62,7 +58,7 @@ def scrape_olx_with_selenium(output_filename):
             relative_url = link_element['href'] if link_element else ''
             full_url = base_url + relative_url if relative_url else 'N/A'
 
-            # Some listings might be for real estate, etc. We can try to filter them.
+           
             if "car" in title.lower() or "cover" in title.lower():
                  results.append({
                     'Title': title,
@@ -71,7 +67,6 @@ def scrape_olx_with_selenium(output_filename):
                     'URL': full_url
                 })
 
-        # Write the data to a text file
         with open(output_filename, 'w', encoding='utf-8') as f:
             f.write(f"OLX Search Results for 'Car Cover'\n")
             f.write(f"Generated on: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
@@ -88,7 +83,7 @@ def scrape_olx_with_selenium(output_filename):
     except Exception as e:
         print(f"An error occurred: {e}")
     finally:
-        # Important to close the browser window
+        
         print("Closing the browser.")
         driver.quit()
 
